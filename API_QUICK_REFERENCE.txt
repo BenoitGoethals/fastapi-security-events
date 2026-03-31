@@ -1,0 +1,246 @@
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                     FASTAPI SECURITY EVENTS API                              ║
+║                         QUICK REFERENCE GUIDE                                ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+📍 BASE URL
+═══════════════════════════════════════════════════════════════════════════════
+
+  http://localhost:8000
+
+
+🔗 CORE ENDPOINTS
+═══════════════════════════════════════════════════════════════════════════════
+
+  1. Health Check
+     GET /
+     Response: {"status": "ok", "message": "Security Events API is running"}
+
+  2. Get All Events
+     GET /api/events
+     Response: {"events": [...], "total_count": 0, "limit": 50, "offset": 0}
+
+  3. Get Events with Limit
+     GET /api/events?limit=10
+     Parameters:
+       - limit: 1-500 (default: 50)
+
+  4. Get Events with Pagination
+     GET /api/events?limit=10&offset=5
+     Parameters:
+       - limit: 1-500 (default: 50)
+       - offset: >= 0 (default: 0)
+
+  5. Filter by Event Type
+     GET /api/events/type/{event_type}
+     Example: GET /api/events/type/auth
+     Types: auth, sudo, kernel, system, failed_auth, invalid_user
+
+  6. Filter by Severity Level
+     GET /api/events/level/{level}
+     Example: GET /api/events/level/warning
+     Levels: info, warning, critical
+
+  7. Get Events by Type with Limit
+     GET /api/events/type/{event_type}?limit=20
+     Combines filtering with pagination
+
+
+📚 DOCUMENTATION
+═══════════════════════════════════════════════════════════════════════════════
+
+  Swagger UI (Interactive)
+  http://localhost:8000/docs
+
+  ReDoc (Alternative View)
+  http://localhost:8000/redoc
+
+  OpenAPI Schema (JSON)
+  http://localhost:8000/openapi.json
+
+
+📋 EXAMPLE CURL REQUESTS
+═══════════════════════════════════════════════════════════════════════════════
+
+  # Health check
+  curl http://localhost:8000/
+
+  # Get all events
+  curl http://localhost:8000/api/events
+
+  # Get 10 events
+  curl 'http://localhost:8000/api/events?limit=10'
+
+  # Pagination: first 5 events
+  curl 'http://localhost:8000/api/events?limit=5&offset=0'
+
+  # Pagination: next 5 events
+  curl 'http://localhost:8000/api/events?limit=5&offset=5'
+
+  # Get auth events
+  curl 'http://localhost:8000/api/events?event_type=auth'
+
+  # Get all sudo events
+  curl 'http://localhost:8000/api/events/type/sudo'
+
+  # Get warning level events
+  curl 'http://localhost:8000/api/events/level/warning'
+
+  # Get critical level events
+  curl 'http://localhost:8000/api/events/level/critical'
+
+
+🔍 RESPONSE FORMAT
+═══════════════════════════════════════════════════════════════════════════════
+
+  SecurityEventResponse:
+  {
+    "events": [
+      {
+        "timestamp": "2024-01-15T10:30:45",
+        "event_type": "auth",
+        "level": "info",
+        "source": "sshd",
+        "message": "Accepted publickey for user from 192.168.1.100",
+        "user": "username",
+        "host": "192.168.1.100"
+      }
+    ],
+    "total_count": 150,
+    "limit": 50,
+    "offset": 0
+  }
+
+
+⚠️ ERROR RESPONSES
+═══════════════════════════════════════════════════════════════════════════════
+
+  Invalid Limit (>500):
+  Status: 422 Unprocessable Entity
+  Response:
+  {
+    "detail": [
+      {
+        "type": "less_than_equal",
+        "loc": ["query", "limit"],
+        "msg": "Input should be less than or equal to 500",
+        "input": "1000"
+      }
+    ]
+  }
+
+  Invalid Level:
+  Status: 400 Bad Request
+  Response:
+  {
+    "detail": "Invalid level. Must be one of: info, warning, critical"
+  }
+
+
+🎯 PARAMETER CONSTRAINTS
+═══════════════════════════════════════════════════════════════════════════════
+
+  limit
+  • Type: Integer
+  • Range: 1-500
+  • Default: 50
+  • Example: ?limit=20
+
+  offset
+  • Type: Integer
+  • Range: >= 0
+  • Default: 0
+  • Example: ?offset=10
+
+  event_type
+  • Type: String (optional)
+  • Values: auth, sudo, kernel, system, failed_auth, invalid_user
+  • Example: ?event_type=auth
+
+  level (path parameter)
+  • Type: String
+  • Values: info, warning, critical
+  • Example: /level/warning
+
+
+📊 STATUS CODES
+═══════════════════════════════════════════════════════════════════════════════
+
+  200 OK
+  • Successful request
+  • Response body contains requested data
+
+  400 Bad Request
+  • Invalid path parameter
+  • Invalid level value
+
+  422 Unprocessable Entity
+  • Invalid query parameter value
+  • Validation error (e.g., limit > 500)
+
+  500 Internal Server Error
+  • Unexpected server error
+  • Check logs for details
+
+
+🚀 STARTING THE SERVER
+═══════════════════════════════════════════════════════════════════════════════
+
+  Option 1: Using start script
+  ./start.sh
+
+  Option 2: Using python directly
+  python3 main.py
+
+  Option 3: Using uvicorn
+  uvicorn main:app --reload --host 0.0.0.0 --port 8000
+
+
+🧪 RUNNING TESTS
+═══════════════════════════════════════════════════════════════════════════════
+
+  python3 test_api.py
+
+
+📖 PROJECT STRUCTURE
+═══════════════════════════════════════════════════════════════════════════════
+
+  main.py              - FastAPI application & routes
+  models.py            - Pydantic data models
+  security_events.py   - Log parsing logic
+  requirements.txt     - Python dependencies
+  test_api.py          - Unit tests
+  start.sh             - Startup script
+  README.md            - Full documentation
+  QUICKSTART.md        - Quick start guide
+  TEST_REPORT.md       - Test results report
+
+
+💡 NOTES
+═══════════════════════════════════════════════════════════════════════════════
+
+  • API returns empty event list on non-Ubuntu systems (expected)
+  • Log files require appropriate read permissions
+  • Use `sudo` if you need to read system logs
+  • CORS is configured to allow all origins
+  • All responses are in JSON format
+  • API is fully async and handles concurrent requests
+
+
+📝 RATE LIMITING
+═══════════════════════════════════════════════════════════════════════════════
+
+  • No rate limiting implemented by default
+  • Add if needed for production use
+
+
+🔐 AUTHENTICATION
+═══════════════════════════════════════════════════════════════════════════════
+
+  • No authentication implemented by default
+  • Add API keys or OAuth if needed for production
+
+
+═══════════════════════════════════════════════════════════════════════════════
+                    For more info, see README.md
+═══════════════════════════════════════════════════════════════════════════════
