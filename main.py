@@ -1,7 +1,8 @@
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from models import SecurityEvent, SecurityEventResponse, HealthResponse
+from models import SecurityEvent, SecurityEventResponse, HealthResponse, ServerStatusResponse
 from security_events import get_security_events
+from server_status import get_server_status, get_server_info
 from typing import Optional
 
 app = FastAPI(
@@ -125,6 +126,46 @@ async def get_events_by_level(
         raise HTTPException(
             status_code=500,
             detail=f"Error retrieving events: {str(e)}"
+        )
+
+
+@app.get("/api/status", response_model=ServerStatusResponse)
+async def get_status():
+    """
+    Get comprehensive server status.
+    
+    Returns:
+    - Server health status (ok, degraded, error)
+    - CPU, memory, and disk usage
+    - Running services status
+    - Any warnings or errors
+    """
+    try:
+        return get_server_status()
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error retrieving server status: {str(e)}"
+        )
+
+
+@app.get("/api/status/info")
+async def get_info():
+    """
+    Get server information.
+    
+    Returns basic server details like hostname, OS, Python version, etc.
+    """
+    try:
+        info = get_server_info()
+        return {
+            "status": "ok",
+            "info": info
+        }
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error retrieving server info: {str(e)}"
         )
 
 
