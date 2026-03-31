@@ -26,3 +26,21 @@ class HealthResponse(BaseModel):
     """Health check response"""
     status: str
     message: str
+
+
+class SystemStatus(BaseModel):
+    """System status information"""
+    cpu_percent: float = Field(..., description="CPU usage percentage (0-100)")
+    memory_percent: float = Field(..., description="Memory usage percentage (0-100)")
+    disk_percent: float = Field(..., description="Disk usage percentage (0-100)")
+    uptime_seconds: float = Field(..., description="System uptime in seconds")
+
+
+class ServerStatusResponse(BaseModel):
+    """Server status response"""
+    status: str = Field(..., description="Server status: ok, degraded, error")
+    timestamp: datetime = Field(..., description="Status timestamp")
+    system: SystemStatus = Field(..., description="System resource usage")
+    services: dict = Field(..., description="Running services status")
+    warnings: List[str] = Field(default_factory=list, description="Any warnings")
+    errors: List[str] = Field(default_factory=list, description="Any errors")
